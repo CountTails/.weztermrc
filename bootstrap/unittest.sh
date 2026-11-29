@@ -16,5 +16,6 @@ if [[ ! -f "$TEST_LIBS/luaunit.lua" ]]; then
 fi
 
 # Run the unit test suite
-PKG_PATH="package.path = '$TEST_LIBS/?.lua;$TEST_LIBS/?/init.lua;$REPO/lua/?.lua;' .. package.path"
+PKG_PATH="package.path = '$TEST_LIBS/?.lua;$TEST_LIBS/?/init.lua;$REPO/config/lua/?.lua;$TEST_DIR/?.lua;' .. package.path"
+echo "lua -e $PKG_PATH $TEST_MAIN --verbose"
 lua -e "$PKG_PATH" $TEST_MAIN --verbose
