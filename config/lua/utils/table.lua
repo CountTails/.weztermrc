@@ -120,4 +120,72 @@ M.map_keys = function(tbl, map)
 	end
 end
 
+--- Merges the given source table into one "super" table containing all keys from both tables (last assignment wins with duplicates)
+---@param dst table the destination table to merge into
+---@param src table the source table to merge from
+M.merge = function(dst, src)
+	for k, v in pairs(src) do
+		if type(dst[k]) == "table" and type(v) == "table" then
+			M.merge(dst[k], v)
+		else
+			dst[k] = v
+		end
+	end
+end
+
+---@alias ValidationRule {type:string, required:boolean, fields:{string:ValidationRule}, elements:ValidationRule}
+---@alias ValidationError {got:string, expected:string}
+--- Validates the structure of a given table as specified by a given schema
+---@param value any the value to validate
+---@param rule ValidationRule the rules for validation, expressed as a JSON-like schema object
+---@param path string|nil the qualified name of the value being validated
+---@return boolean ok
+---@return ValidationError|nil err
+M.validate = function(value, rule, path)
+	local qname = path or "value"
+	if type(value) ~= rule.type then
+		return false,
+			{
+				got = string.format("%s had type %s", qname, type(value)),
+				expected = string.format("%s should be of type %s", qname, rule.type),
+			}
+	end
+
+	if rule.type == "table" then
+		if rule.elements ~= nil then
+			-- Treat table as an array and validate using element rule
+			for idx, element in ipairs(value) do
+				local ok, err = M.validate(element, rule.elements, qname .. string.format("[%d]", idx))
+				if not ok then
+					return false, err
+				end
+			end
+		end
+		if rule.fields ~= nil then
+			-- Treat table as a map and validate using the field rules
+			for key, fieldRule in pairs(rule.fields) do
+				local fieldVal = value[key]
+				local fieldPath = qname .. "." .. key
+
+				if fieldVal == nil then
+					if fieldRule.required then
+						return false,
+							{
+								got = string.format("%s is nil", fieldPath),
+								expected = string.format("%s is required", fieldPath),
+							}
+					end
+				else
+					local ok, err = M.validate(fieldVal, fieldRule, fieldPath)
+					if not ok then
+						return false, err
+					end
+				end
+			end
+		end
+	end
+
+	return true, nil
+end
+
 return M
