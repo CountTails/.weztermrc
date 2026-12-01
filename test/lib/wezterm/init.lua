@@ -20,6 +20,20 @@ M.logs_contain = function(msg)
 	return false
 end
 
+M.config_builder = function()
+	local builder = {}
+	local this = {
+		__newindex = function(tbl, key, value)
+			if key == "font_size" or key == "color_scheme" then
+				rawset(tbl, key, value)
+			else
+				error(string.format("%s is not a valid Config field", key))
+			end
+		end,
+	}
+	return setmetatable(builder, this)
+end
+
 M.color = require("wezterm.color")
 M.serde = require("wezterm.serde")
 
