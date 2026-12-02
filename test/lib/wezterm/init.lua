@@ -4,6 +4,7 @@ local M = {}
 M.log_capture = {}
 
 M.home_dir = "/tmp/weztermrctest"
+M.target_triple = "unknown-unknown-unknown"
 
 M.log_error = function(msg, ...)
 	local args = { ... }
@@ -36,5 +37,6 @@ end
 
 M.color = require("wezterm.color")
 M.serde = require("wezterm.serde")
+M.gui = require("wezterm.gui")
 
 return M

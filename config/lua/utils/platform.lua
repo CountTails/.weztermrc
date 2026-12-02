@@ -1,4 +1,9 @@
+--
+-- FILE: config/lua/utils/platform.lua
+-- PURPOSE: utilities for managing platform differences in wezterm runtime environment
+
 local wezterm = require("wezterm")
+local os = require("os")
 
 local M = {}
 
@@ -26,49 +31,66 @@ M.os = {
 	is_linux = is_linux,
 }
 
----@alias WindowTheme integer value representing the window theme
----@private
-local LIGHT_MODE = 0
-local DARK_MODE = 1
-
---- Returns the currently active window theme
----@return WindowTheme
----@private
-local function active_window_theme()
+--- Returns a boolean value indicating whether the current OS theme is dark mode
+---@return boolean
+local function dark_theme_active()
 	if wezterm.gui then
-		if wezterm.gui.get_appearance():find("Light") then
-			return LIGHT_MODE
-		end
+		return wezterm.gui.get_appearance():find("Dark") ~= nil
 	end
-	return DARK_MODE
+	return true
 end
 
-local function dark_appearance_active()
-	return active_window_theme() == DARK_MODE
-end
-
-local function light_appearance_active()
-	return active_window_theme() == LIGHT_MODE
+--- Returns a boolean value indicating whether the current OS theme is light mode
+---@return boolean
+local function light_theme_active()
+	if wezterm.gui then
+		return wezterm.gui.get_appearance():find("Light") ~= nil
+	end
+	return false
 end
 
 M.theme = {
-	is_dark_mode = dark_appearance_active,
-	is_light_mode = light_appearance_active,
+	is_dark_mode = dark_theme_active,
+	is_light_mode = light_theme_active,
 }
 
+--- Returns the platform path separator
+---@return string
 local function get_path_separator()
 	return package.config:sub(1, 1)
 end
 
+--- Returns the concatenated path components
+---@param ... string the list of path components to be joined
+---@return string
 local function join_paths(...)
 	local sep = get_path_separator()
-	local parts = { ... }
-	return table.concat(parts, sep)
+	return table.concat({ ... }, sep)
+end
+
+--- Returns the given path with ~ or $HOME resolved to the full path
+---@param path string the path with ~ of $HOME to resolve
+---@return string
+local function expand_user(path)
+	local home = wezterm.home_dir or os.getenv("HOME")
+	if home == nil then
+		wezterm.log_error("home directory cannot be determined")
+		error("expanduser: home directory is not defined")
+	end
+
+	if path == "~" or path:sub(1, 2) == "~/" then
+		return home .. path:sub(2)
+	end
+
+	return (path:gsub("$HOME", function()
+		return home
+	end))
 end
 
 M.fs = {
 	pathsep = get_path_separator,
 	joinpathparts = join_paths,
+	expanduser = expand_user,
 }
 
 return M
