@@ -34,35 +34,58 @@ end
 ---@class VirtualFile
 ---@field raw string the raw file contents
 ---@field toml table? the lua table reflecting decoded raw contents (if applicable)
+---@field err string? the error message to send when attempting to read
 local VirtualFile = {}
 VirtualFile.__index = VirtualFile
 
 --- Construacts a virtual file with the given contents and parsed value (if applicable)
 ---@param contents string the files raw contents
 ---@param parsed table? the parsed toml value (if applicable)
+---@param err string? the error message to report as a read failure
 ---@return VirtualFile
-function VirtualFile:new(contents, parsed)
-	return setmetatable({ raw = contents, toml = parsed }, self)
+function VirtualFile:new(contents, parsed, err)
+	return setmetatable({ raw = contents, toml = parsed, err = err }, self)
 end
 
 --- Mocks a read-only file systems where paths map to virtual files
 local mock_filesystem = {
-	["/tmp/bad.toml"] = VirtualFile:new("Badly formatted"),
+	["/var/tmp/hello.txt"] = VirtualFile:new(require("files.platformutils.readall.hello.contents")),
+	["/var/tmp/cantreadme.txt"] = VirtualFile:new(
+		require("files.platformutils.readall.hello.contents"),
+		nil,
+		"Permission denied"
+	),
 }
 
---- Mocks the `io.open` function to avoid the filesystem
----@param filename string path to the file to the open (index to the `files` table)
----@param mode string the mode to open the "file" in
----@return MockFile|nil
----@return string|nil
-local function mock_open(filename, mode)
-	if mock_filesystem[filename] == nil then
-		return nil, "No such file or directory (os error 2)"
+--- Temporarily mocks the `io.open` function to simulate file operations without requiring real disk operations
+---@param tmpdisk table<string, VirtualFile> the mock file system that io functions will operate on
+---@param callback function the code to execute with the mock filesystem in effect
+local function mock_open(tmpdisk, callback, ...)
+	local original = io.open
+	local args = { ... }
+
+	--#region mocked io.open
+	io.open = function(filename, mode)
+		if tmpdisk[filename] == nil then
+			return nil, "No such file or directory (os error 2)"
+		end
+		if mode ~= "r" then
+			return nil, string.format("this mock does not support opening in %q mode", mode)
+		end
+		if tmpdisk[filename].err ~= nil then
+			return nil, tmpdisk[filename].err
+		end
+		return MockFile:new(tmpdisk[filename].raw), nil
 	end
-	if mode ~= "r" then
-		return nil, string.format("this mock does not support opening in %q mode", mode)
+
+	local ok, err = pcall(function()
+		callback(table.unpack(args))
+	end)
+	--#endregion mocked io.open
+	io.open = original
+	if not ok or err ~= nil then
+		error(err)
 	end
-	return MockFile:new(mock_filesystem[filename].raw), nil
 end
 
 return {

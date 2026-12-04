@@ -87,10 +87,33 @@ local function expand_user(path)
 	end))
 end
 
+--- Returns the contents of the given file as a string
+---@param path string the path of the file to read
+---@return string
+local function read_full_file(path)
+	local file, open_err = io.open(path, "r")
+	if not file then
+		local err = string.format("[platform.fs.readall]: could not open file: %s", open_err)
+		wezterm.log_error(err)
+		error(err)
+	end
+
+	local contents, read_err = file:read("*a")
+	file:close()
+	if not contents then
+		local err = string.format("[platform.fs.readall]: could not read file contents: %s", read_err)
+		wezterm.log_error(err)
+		error(err)
+	end
+
+	return contents
+end
+
 M.fs = {
 	pathsep = get_path_separator,
 	joinpathparts = join_paths,
 	expanduser = expand_user,
+	readall = read_full_file,
 }
 
 return M

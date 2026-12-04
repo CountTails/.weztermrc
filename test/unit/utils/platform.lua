@@ -8,6 +8,7 @@ local luaunit = require("luaunit")
 local arrayasserts = require("assertions.arraymembership")
 local platform = require("utils.platform")
 local mocksys = require("mocks.os")
+local mockfs = require("mocks.fs")
 
 function TestGetPathSeparator()
 	local expected = { "/", "\\" }
@@ -48,6 +49,40 @@ function TestPathPrefixedWithTildeToStartWithUserHomeDir()
 	local expected = wezterm.home_dir .. path:sub(2)
 
 	luaunit.assertEquals(platform.fs.expanduser(path), expected)
+end
+
+function TestReadCompleteFileSuccessfully()
+	local function test()
+		local path = "/var/tmp/hello.txt"
+		local expected_contents = "Hello, world!"
+
+		local ok, contents_or_err = pcall(platform.fs.readall, path)
+
+		luaunit.assertTrue(ok)
+		luaunit.assertEquals(contents_or_err, expected_contents)
+	end
+
+	mockfs.mockopen(mockfs.testdisk, test)
+end
+
+function TestReadNonexistentFile()
+	local function test()
+		local path = "/var/tmp/hello2.txt"
+
+		luaunit.assertErrorMsgContains("No such file or directory", platform.fs.readall, path)
+	end
+
+	mockfs.mockopen(mockfs.testdisk, test)
+end
+
+function TestReadExistingFileFailure()
+	local function test()
+		local path = "/var/tmp/cantreadme.txt"
+
+		luaunit.assertErrorMsgContains("Permission denied", platform.fs.readall, path)
+	end
+
+	mockfs.mockopen(mockfs.testdisk, test)
 end
 
 function TestIsWindowsIsTrueIfTargetTripleHasWindows()
