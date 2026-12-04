@@ -6,7 +6,7 @@
 local wezterm = require("wezterm")
 local luaunit = require("luaunit")
 local arrayasserts = require("assertions.arraymembership")
-local platform = require("utils.platform")
+local platform = require("lua.utils.platform")
 local mocksys = require("mocks.os")
 local mockfs = require("mocks.fs")
 

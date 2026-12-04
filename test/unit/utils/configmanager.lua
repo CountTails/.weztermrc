@@ -4,7 +4,7 @@
 --
 
 local luaunit = require("luaunit")
-local configmanager = require("utils.configmanager")
+local configmanager = require("lua.utils.configmanager")
 
 local function set_font_size(sz)
 	return function(v)

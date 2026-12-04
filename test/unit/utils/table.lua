@@ -10,7 +10,7 @@ local function assertListCountainsValueExactTimes(l, v, expectedAppearances)
 	luaunit.assertEquals(expectedAppearances, count)
 end
 
-local tableutils = require("utils.table")
+local tableutils = require("lua.utils.table")
 
 function TestDeepIdxSingleLayer()
 	local v = { a = 1, b = 2 }
