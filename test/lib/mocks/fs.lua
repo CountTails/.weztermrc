@@ -55,6 +55,46 @@ local mock_filesystem = {
 		nil,
 		"Permission denied"
 	),
+	["/var/test/singlepartvalid/options.toml"] = VirtualFile:new(
+		require("files.optionutils.singlepartvalid.content"),
+		require("files.optionutils.singlepartvalid.parsed"),
+		nil
+	),
+	["/var/test/singlepartinvalid/options.toml"] = VirtualFile:new(
+		require("files.optionutils.singlepartinvalid.content"),
+		require("files.optionutils.singlepartinvalid.parsed"),
+		nil
+	),
+	["/var/test/multipartvalid/themes.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartvalid.themes.content"),
+		require("files.optionutils.multipartvalid.themes.parsed"),
+		nil
+	),
+	["/var/test/multipartvalid/cursor.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartvalid.cursor.content"),
+		require("files.optionutils.multipartvalid.cursor.parsed"),
+		nil
+	),
+	["/var/test/multipartvalid/typography.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartvalid.typography.content"),
+		require("files.optionutils.multipartvalid.typography.parsed"),
+		nil
+	),
+	["/var/test/multipartinvalid/themes.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartinvalid.themes.content"),
+		require("files.optionutils.multipartinvalid.themes.parsed"),
+		nil
+	),
+	["/var/test/multipartinvalid/cursor.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartinvalid.cursor.content"),
+		require("files.optionutils.multipartinvalid.cursor.parsed"),
+		nil
+	),
+	["/var/test/multipartinvalid/typography.toml"] = VirtualFile:new(
+		require("files.optionutils.multipartinvalid.typography.content"),
+		require("files.optionutils.multipartinvalid.typography.parsed"),
+		nil
+	),
 }
 
 --- Temporarily mocks the `io.open` function to simulate file operations without requiring real disk operations
@@ -84,6 +124,7 @@ local function mock_open(tmpdisk, callback, ...)
 	--#endregion mocked io.open
 	io.open = original
 	if not ok or err ~= nil then
+		print(err)
 		error(err)
 	end
 end

@@ -1,93 +1,76 @@
-local M = {}
+--
+-- FILE: config/lua/utils/options.lua
+-- PURPOSE: utilities for reading and validating configuration data values
 
-M.appearance = {
-	colors = {
-		scheme = {
-			light_mode = "Catppuccin Latte",
-			dark_mode = "Catppuccin Mocha",
-		},
-	},
-	font = {
-		family = "CommitMono Nerd Font Mono",
-		size = 20,
-	},
-	cursor = {
-		style = "BlinkingBar",
-		blink = {
-			rate = 750,
-			ease_in = "Ease",
-			ease_out = "Linear",
-		},
-	},
-}
+local wezterm = require("wezterm")
+local tableutils = require("lua.utils.table")
+local platform = require("lua.utils.platform")
 
-M.window = {
-	padding = {
-		left = "1cell",
-		right = "1cell",
-		top = 0,
-		bottom = "1cell",
-	},
-	decorations = "TITLE | RESIZE",
-	content_alignment = {
-		horizontal = "Center",
-		vertical = "Center",
-	},
-	close_confirmation = "NeverPrompt",
-	border = {
-		border_left_width = "1cell",
-		border_right_width = "1cell",
-		border_bottom_height = "0.5cell",
-		border_top_height = "0.0cell",
-		scheme = {
-			light_mode = {
-				border_bottom_color = "#dce0e8",
-				border_left_color = "#dce0e8",
-				border_right_color = "#dce0e8",
-			},
-			dark_mode = {
-				border_bottom_color = "#11111b",
-				border_left_color = "#11111b",
-				border_right_color = "#11111b",
-			},
-		},
-	},
-	font = {
-		size = 14,
-		family = "Monaco",
-	},
-}
+---@class OptionData
+---@field private data table the lua table reflecting the loaded options
+local OptionData = {}
+OptionData.__index = OptionData
 
-M.process_spawning = {
-	apple = {
-		binary_lookup = { "/opt/homebrew/bin", "/bin", "/usr/bin", "/usr/local/bin" },
-		menu_entries = {
-			{
-				args = { "zsh", "-l" },
-				label = "Zsh",
-			},
-			{
-				args = { "bash", "-l" },
-				label = "Bash",
-			},
-			{
-				args = { "python3" },
-				label = "Python 3",
-			},
-			{
-				args = { "node" },
-				label = "NodeJS",
-			},
-			{
-				args = { "lua" },
-				label = "Lua",
-			},
-			{
-				args = { "htop" },
-				label = "HTOP",
-			},
-		},
-	},
-}
+--- Initializes the options from the discoverable sources
+---@param dir string path of the directory that should be globbed for config files
+---@param optext? string patttern to glob for under the directory search path
+---@return OptionData
+function OptionData:init(dir, optext)
+	local this = setmetatable({ data = {} }, self)
 
-return M
+	optext = optext or "*.toml"
+	local glob = platform.fs.joinpathparts(dir, optext)
+	for _, file in ipairs(wezterm.glob(glob)) do
+		this:load(file)
+	end
+
+	local ok, verr = this:validate()
+	if not ok and verr then
+		local err =
+			string.format("[OptionData:init]: validation failed (got: %s, expected: %s)", verr.got, verr.expected)
+		wezterm.log_error(err)
+		error(err)
+	end
+	return this
+end
+
+--- Loads the given path as TOML and merges the resulting table into the internal options data table
+---@param path string the file to load
+---@private
+function OptionData:load(path)
+	local ok, contents_or_err, data_or_err
+	ok, contents_or_err = pcall(platform.fs.readall, path)
+	if not ok then
+		print(contents_or_err)
+		local err = string.format("[OptionData:load]: could not read option file data: %s", tostring(contents_or_err))
+		wezterm.log_error(err)
+		error(err)
+	end
+
+	ok, data_or_err = pcall(wezterm.serde.toml_decode, contents_or_err)
+	if not ok then
+		local err =
+			string.format("[OptionData:load]: could not parse options file contents as TOML: %s", tostring(data_or_err))
+		wezterm.log_error(err)
+		error(err)
+	end
+
+	tableutils.merge(self.data, data_or_err)
+end
+
+--- Validates the internal options data table against a given schema
+---@return boolean ok true if the validation succeeds and false otherwise
+---@return ValidationError|nil
+---@private
+function OptionData:validate()
+	return tableutils.validate(self.data, require("lua.utils.optschema"), "config")
+end
+
+--- Retrieves the value specified by the given qualified name if it exists
+---@param qname string the qualified name to lookup
+---@return any
+function OptionData:get_value(qname)
+	return tableutils.deep_idx(self.data, qname)
+end
+
+return OptionData

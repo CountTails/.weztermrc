@@ -1,3 +1,5 @@
+local mockfs = require("mocks.fs")
+
 local M = {}
 
 ---@type string[]
@@ -33,6 +35,32 @@ M.config_builder = function()
 		end,
 	}
 	return setmetatable(builder, this)
+end
+
+M.glob = function(pattern)
+	local wildcard = pattern:find("*", 1, true)
+	if wildcard == nil then
+		return {}
+	end
+
+	local prefix = pattern:sub(1, wildcard - 1)
+	local suffix = pattern:sub(wildcard + 1)
+	local matches = {}
+
+	for item, _ in pairs(mockfs.testdisk) do
+		if
+			#item >= #prefix + #suffix
+			and item:sub(1, #prefix) == prefix
+			and (suffix == "" or item:sub(-#suffix) == suffix)
+		then
+			local wildcard_part = item:sub(#prefix + 1, #item - #suffix)
+			if not wildcard_part:find("/", 1, true) then
+				matches[#matches + 1] = item
+			end
+		end
+	end
+
+	return matches
 end
 
 M.color = require("wezterm.color")
