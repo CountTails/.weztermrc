@@ -1,14 +1,9 @@
-local M = {}
+--
+-- FILE: config/lua/utils/math.lua
+-- PURPOSE: extra math functions useful for the wezterm configuration
+--
 
---- Ensures the input number is 0 or greater. If the input is less than 0, then 0 is returned
----@param x number
----@return number
-M.ensure_non_negative = function(x)
-	if x >= 0 then
-		return x
-	end
-	return 0
-end
+local M = {}
 
 --- Ensures that value falls between a minimum and a maximum, inclusively
 ---@param val number the value to clamp
@@ -17,6 +12,13 @@ end
 ---@return number
 M.clamp = function(val, min, max)
 	return math.max(min, math.min(max, val))
+end
+
+--- Ensure that a value is greater than or equal to 0
+---@param val number the value to keep non-negative
+---@return number
+M.clamp_to_real_nonnegative = function(val)
+	return math.max(0, val)
 end
 
 return M
