@@ -62,7 +62,7 @@ local mock_filesystem = {
 	),
 	["/var/test/singlepartinvalid/options.toml"] = VirtualFile:new(
 		require("files.optionutils.singlepartinvalid.content"),
-		require("files.optionutils.singlepartinvalid.parsed"),
+		nil,
 		nil
 	),
 	["/var/test/multipartvalid/themes.toml"] = VirtualFile:new(
@@ -92,7 +92,12 @@ local mock_filesystem = {
 	),
 	["/var/test/multipartinvalid/typography.toml"] = VirtualFile:new(
 		require("files.optionutils.multipartinvalid.typography.content"),
-		require("files.optionutils.multipartinvalid.typography.parsed"),
+		nil,
+		nil
+	),
+	["/var/test/config/valid/options.toml"] = VirtualFile:new(
+		require("files.configutils.validoptions.content"),
+		require("files.configutils.validoptions.parsed"),
 		nil
 	),
 }

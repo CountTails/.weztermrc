@@ -5,44 +5,63 @@
 
 local luaunit = require("luaunit")
 local configmanager = require("lua.utils.configmanager")
+local optionsutils = require("lua.utils.options")
+local mockfs = require("lib.mocks.fs")
 
-local function set_font_size(sz)
-	return function(v)
-		v.font_size = sz
-	end
+---@param options OptionData
+local function set_font_size(options)
+	return {
+		font_size = options:get_value("appearance.font_size"),
+	}
 end
 
-local function set_colors(colors)
-	return function(v)
-		v.color_scheme = colors
-	end
+---@param options OptionData
+local function set_colors(options)
+	return {
+		color_scheme = options:get_value("appearance.colors"),
+	}
 end
 
-local function set_wrong_field(bool)
-	return function(v)
-		v.wrong = bool
-	end
+local function set_wrong_field(_)
+	return {
+		wrong = true,
+	}
+end
+
+local function reader()
+	return optionsutils:init("/var/test/config/valid")
 end
 
 function TestSettingValidOptionsWithCallablesAreReflectedInConfigTable()
-	local font_size = 14
-	local colors = "Batman"
-	local config = configmanager:init():with(set_font_size(font_size)):with(set_colors(colors)):configure()
+	local function test()
+		local font_size = 14
+		local colors = "Batman"
 
-	luaunit.assertEquals(config.font_size, font_size)
-	luaunit.assertEquals(config.color_scheme, colors)
+		local config = configmanager:init(nil, reader):with(set_font_size):with(set_colors)
+		print(luaunit.prettystr(config))
+
+		config = config:configure()
+		luaunit.assertEquals(config.font_size, font_size)
+		luaunit.assertEquals(config.color_scheme, colors)
+	end
+
+	mockfs.mockopen(mockfs.testdisk, test)
 end
 
 function TestSettingInvalidOptionsWithCallableAreNotReflectedInConfigTable()
-	local font_size = 14
-	local colors = "Batman"
-	local wrong = true
-	local config = configmanager:init():with(set_font_size(font_size)):with(set_colors(colors))
+	local function test()
+		local font_size = 14
+		local colors = "Batman"
+		local config = configmanager:init(nil, reader):with(set_font_size):with(set_colors)
+		local ok = pcall(config.with, set_wrong_field)
+		print(luaunit.prettystr(config))
 
-	luaunit.assertFalse(pcall(config.with, set_wrong_field(wrong)))
+		config = config:configure()
+		luaunit.assertFalse(ok)
+		luaunit.assertEquals(config.font_size, font_size)
+		luaunit.assertEquals(config.color_scheme, colors)
+		luaunit.assertNil(config.wrong)
+	end
 
-	config = config:configure()
-	luaunit.assertEquals(config.font_size, font_size)
-	luaunit.assertEquals(config.color_scheme, colors)
-	luaunit.assertNil(config.wrong)
+	mockfs.mockopen(mockfs.testdisk, test)
 end

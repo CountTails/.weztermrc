@@ -15,7 +15,7 @@ linux_font_dirs = [
 ]
 
 [typography.font_book]
-terminal = "CommitMono Nerd Font"
+terminal = "CommitMono Nerd Font
 decorative = "Hurmit Nerd Font Mono"
 
 [cursor]

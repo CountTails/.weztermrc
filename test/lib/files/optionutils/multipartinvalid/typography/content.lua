@@ -9,9 +9,8 @@ windows_font_dirs = ["C:\\Windows\\Fonts"]
 macos_font_dirs = ["/System/Library/Fonts", "/Library/Fonts", "$HOME/Library/Fonts"]
 linux_font_dirs = [
   "/usr/share/fonts",
-  "/usr/local/share/fonts",
+  "/usr/local/share/fonts,
   "$HOME/.local/share/fonts",
-  9000
 ]
 
 [typography.font_book]

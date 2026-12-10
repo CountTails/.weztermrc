@@ -37,8 +37,7 @@ end
 function TestSinglPartInvalidOptions()
 	local function test()
 		local optdir = "/var/test/singlepartinvalid"
-		local err =
-			"(got: config.typography.linux_font_dirs[4] had type number, expected: config.typography.linux_font_dirs[4] should be of type string)"
+		local err = "TOML decode error"
 		luaunit.assertErrorMsgContains(err, optutils.init, optutils, optdir)
 	end
 
@@ -48,8 +47,7 @@ end
 function TestMultiPartInvalidOptions()
 	local function test()
 		local optdir = "/var/test/multipartinvalid"
-		local err =
-			"(got: config.typography.linux_font_dirs[4] had type number, expected: config.typography.linux_font_dirs[4] should be of type string)"
+		local err = "TOML decode error"
 		luaunit.assertErrorMsgContains(err, optutils.init, optutils, optdir)
 	end
 

@@ -24,13 +24,6 @@ function OptionData:init(dir, optext)
 		this:load(file)
 	end
 
-	local ok, verr = this:validate()
-	if not ok and verr then
-		local err =
-			string.format("[OptionData:init]: validation failed (got: %s, expected: %s)", verr.got, verr.expected)
-		wezterm.log_error(err)
-		error(err)
-	end
 	return this
 end
 
@@ -56,14 +49,6 @@ function OptionData:load(path)
 	end
 
 	tableutils.merge(self.data, data_or_err)
-end
-
---- Validates the internal options data table against a given schema
----@return boolean ok true if the validation succeeds and false otherwise
----@return ValidationError|nil
----@private
-function OptionData:validate()
-	return tableutils.validate(self.data, require("lua.utils.optschema"), "config")
 end
 
 --- Retrieves the value specified by the given qualified name if it exists
