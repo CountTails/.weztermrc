@@ -1,11 +1,33 @@
-require("events")
+--
+-- FILE: config/wezterm.lua
+-- PURPOSE: Initialize the wezterm configuration for new wezterm GUI sessions
+--
 
-local config = require("utils.configmanager")
-local settings = require("init.setup")
+-- Setup event handlers
+--require("lua.events")
 
-return config
-	:init()
-	:with(settings.custom_font_settings())
-	:with(settings.custom_color_scheme())
-	:with(settings.custom_cursor_behavior())
-	:configure()
+-- Resolve options to table that wezterm can understand
+--return require("lua.utils.configmanager"):init():configure()
+
+local wezterm = require("wezterm")
+local optionutils = require("lua.utils.options")
+local config = require("lua.utils.configmanager")
+local windowsettings = require("lua.window")
+
+local optionmapping = {
+	fontsz = windowsettings.typography.resolve_font_size,
+}
+
+--- Look for *.toml settings files in wezterm.config_dir/settings
+---@return OptionData
+local function find_settings()
+	return optionutils:init(wezterm.config_dir .. "/settings")
+end
+
+--- Create a config table for configuration initialization
+---@return ConfigBuilder
+local function build_config()
+	return wezterm.config_builder()
+end
+
+return config:init(build_config, find_settings):with(optionmapping.fontsz):configure()

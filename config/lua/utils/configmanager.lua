@@ -15,6 +15,12 @@ local function default_option_data_reader()
 	return optionutils:init(wezterm.config_dir)
 end
 
+--- A default implementation of creating a configuration table
+---@return ConfigBuilder
+local function default_config_table_factory()
+	return {}
+end
+
 ---@class ConfigManager
 ---@field private config ConfigBuilder
 ---@field private options OptionData
@@ -26,7 +32,7 @@ ConfigManager.__index = ConfigManager
 ---@param optionresource? fun(): OptionData
 ---@return ConfigManager
 function ConfigManager:init(configbuilder, optionresource)
-	local buildcfg = configbuilder or wezterm.config_builder
+	local buildcfg = configbuilder or default_config_table_factory
 	local readopts = optionresource or default_option_data_reader
 	local this = setmetatable({
 		config = buildcfg(),

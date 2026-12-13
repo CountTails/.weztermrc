@@ -1,15 +1,17 @@
-local wezterm = require("wezterm")
+--
+-- FILE: config/lua/window/typography.lua
+-- PURPOSE: functional options for the typography configuration of the wezterm environment
+--
+
 local M = {}
 
---- Resolve the primary font from the configuration settings
----@param cfg OptionData
----@return 'wezterm.Font'
-M.resolve_font = function(cfg)
-	local font_key = "typograhy.scaling.font"
-	local font_entry = cfg:get_value(font_key) --- typography.fonts.terminal
-	local font_opts = cfg:get_value(font_entry)
-
-	return wezterm.font({ font_opts })
+--- Resolve the font size used by wezterm instances
+---@param opt OptionData
+---@return table<string, any>
+M.resolve_font_size = function(opt)
+	return {
+		font_size = opt:get_value("window.typography.font_size"),
+	}
 end
 
 return M
