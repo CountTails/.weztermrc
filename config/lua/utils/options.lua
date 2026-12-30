@@ -51,11 +51,41 @@ function OptionData:load(path)
 	tableutils.merge(self.data, data_or_err)
 end
 
---- Retrieves the value specified by the given qualified name if it exists
+--- Concatenates the given string array into a dot-notation key
+---@param parts string[] the string parts to create a key from
+---@param sep string? the separator to join the parts as
+---@return string
+function OptionData:createkey(parts, sep)
+	local splitter = sep or "."
+	return table.concat(parts, splitter)
+end
+
+--- Retrieves the value specified by the given qualified name if it exists and validates its structure if a rule is specified
 ---@param qname string the qualified name to lookup
+---@param rule? ValidationRule the optional rule validating the discovered option value
 ---@return any
-function OptionData:get_value(qname)
-	return tableutils.deep_idx(self.data, qname)
+function OptionData:discovervalueas(qname, rule)
+	local data = tableutils.deep_idx(self.data, qname)
+
+	if data == nil then
+		local err = string.format("Nothing found for key: %q", qname)
+		wezterm.log_error(err)
+		error(err)
+	end
+
+	if rule == nil then
+		return data
+	end
+
+	local _, err = tableutils.validate(data, rule, "options")
+
+	if err == nil then
+		return data
+	else
+		local errmsg = string.format("Validation failed: %s (%s)", err.got, err.expected)
+		wezterm.log_error(errmsg)
+		error(errmsg)
+	end
 end
 
 return OptionData

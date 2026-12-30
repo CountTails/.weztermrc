@@ -11,7 +11,7 @@ local M = {}
 ---@param max number the maximum value allowed
 ---@return number
 M.clamp = function(val, min, max)
-	return math.max(min, math.min(max, val))
+	return math.min(max, math.max(min, val))
 end
 
 --- Ensure that a value is greater than or equal to 0

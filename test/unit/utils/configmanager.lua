@@ -11,14 +11,14 @@ local mockfs = require("lib.mocks.fs")
 ---@param options OptionData
 local function set_font_size(options)
 	return {
-		font_size = options:get_value("appearance.font_size"),
+		font_size = options:discovervalueas("appearance.font_size"),
 	}
 end
 
 ---@param options OptionData
 local function set_colors(options)
 	return {
-		color_scheme = options:get_value("appearance.colors"),
+		color_scheme = options:discovervalueas("appearance.colors"),
 	}
 end
 
@@ -38,7 +38,6 @@ function TestSettingValidOptionsWithCallablesAreReflectedInConfigTable()
 		local colors = "Batman"
 
 		local config = configmanager:init(nil, reader):with(set_font_size):with(set_colors)
-		print(luaunit.prettystr(config))
 
 		config = config:configure()
 		luaunit.assertEquals(config.font_size, font_size)
@@ -54,7 +53,6 @@ function TestSettingInvalidOptionsWithCallableAreNotReflectedInConfigTable()
 		local colors = "Batman"
 		local config = configmanager:init(nil, reader):with(set_font_size):with(set_colors)
 		local ok = pcall(config.with, set_wrong_field)
-		print(luaunit.prettystr(config))
 
 		config = config:configure()
 		luaunit.assertFalse(ok)

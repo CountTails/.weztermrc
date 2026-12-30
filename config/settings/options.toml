@@ -1,0 +1,74 @@
+[window.typography]
+use_system_fonts_only = false
+windows_font_dirs = ["C:\\Windows\\Fonts"]
+macos_font_dirs = ["/System/Library/Fonts", "/Library/Fonts", "$HOME/Library/Fonts"]
+linux_font_dirs = [
+  "/usr/share/fonts",
+  "/usr/local/share/fonts",
+  "$HOME/.local/share/fonts",
+]
+
+[window.typography.primaryfont]
+family = "CommitMono Nerd Font"
+harfbuzz_features = ["calt=0", "clig=0", "liga=0"]
+
+[window.typography.selectedfont]
+family = "CommitMono Nerd Font"
+harfbuzz_features = ["calt=0", "clig=0", "liga=0"]
+weight = "Bold"
+
+[window.typography.commandlistfont]
+family = "AnnotationM Nerd Font"
+style = "Italic"
+weight = "Book"
+
+[window.typography.printsize]
+base = 16
+min = 12
+max = 24
+select_diff = 1
+command_diff = 0
+
+[window.theme]
+foreground_text_hsb = { hue = 1.0, saturation = 1.5, brightness = 1.5 }
+use_theme = "Material"  # A builtin scheme or a label
+schemedirparts = ["custom", "colors"]
+
+[window.theme.colorscheme]
+label = "Material"
+default = "Material Lighter (base16)"
+toggle = { light = "Material Lighter (base16)", dark = "Material Darker (base16)" }
+
+[window.theme.charselectcolors]
+fg_color = "scheme:selection_fg"
+bg_color = "scheme:selection_bg"
+
+[window.theme.commandlistcolors]
+fg_color = "scheme:selection_fg"
+bg_color = "scheme:selection_bg"
+
+[window.cursor]
+style = "BlinkingBar"
+blink_ease_in = "Linear"
+blink_ease_out = "Linear"
+blink_rate = 750
+
+[window.frame]
+adjust_window_size_when_changing_font_size = false
+enable_scroll_bar = false
+enable_tab_bar = true
+status_update_interval = 500
+
+[window.frame.tabbar]
+hide_tab_bar_if_only_one_tab = false
+show_close_tab_button_in_tabs = true
+show_new_tab_button_in_tab_bar = true
+show_tab_index_in_tab_bar = false
+show_tabs_in_tab_bar = true
+tab_and_split_indices_are_zero_based = false
+tab_bar_at_bottom = false
+tab_bar_style = ""
+tab_max_width = 40
+use_fancy_tab_bar = false
+
+[window.frame.background]

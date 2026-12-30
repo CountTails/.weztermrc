@@ -43,20 +43,6 @@ M.deep_idx = function(tbl, key)
 	return v
 end
 
---- Creates a deep copy of the given value
----@param val any the value to copy
----@return table
-M.deep_copy = function(val)
-	if type(val) ~= "table" then
-		return val
-	end
-	local copy = setmetatable({}, getmetatable(val))
-	for k, v in pairs(val) do
-		copy[M.deep_copy(k)] = M.deep_copy(v)
-	end
-	return copy
-end
-
 --- Walks a given table and gathers the values that pass a given filter function
 ---@param val table the table to walk
 ---@param filter? fun(v: any): boolean the predicate that determines if the discovered value is included in the result set
@@ -108,16 +94,6 @@ M.walk = function(val, filter, transform, unique, skip)
 
 	iter(val)
 	return found
-end
-
---- Maps the keys of a given table using the provided map function
----@param tbl table
----@param map fun(v: any): any
-M.map_keys = function(tbl, map)
-	for key, value in pairs(tbl) do
-		tbl[map(key)] = value
-		tbl[key] = nil
-	end
 end
 
 --- Merges the given source table into one "super" table containing all keys from both tables (last assignment wins with duplicates)
@@ -187,5 +163,14 @@ M.validate = function(value, rule, path)
 
 	return true, nil
 end
+
+--- A set of common validation rules that are useful throughout the configuration
+---@type table<string, ValidationRule>
+M.commonrule = {
+	required_number = { type = "number", required = true },
+	optional_number = { type = "number", required = false },
+	required_boolean = { type = "boolean", required = true },
+	optional_boolean = { type = "boolean", required = false },
+}
 
 return M
